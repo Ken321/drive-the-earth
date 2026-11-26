@@ -5,6 +5,18 @@ const CopyWebpackPlugin = require('copy-webpack-plugin')
 const rootPath = process.cwd()
 const distPath = path.join(rootPath, 'dist')
 const srcPath = path.join(rootPath, 'src')
+const threePath = path.dirname(require.resolve('three/package.json'))
+
+// Ship the same Three.js release for the renderer, its loaders and their runtime assets.
+const threeAssets = [
+  ['build/three.min.js', 'three.min.js'],
+  ['examples/js/loaders/{GLTFLoader,DRACOLoader}.js', '[name][ext]'],
+  ['examples/js/utils/BufferGeometryUtils.js', 'BufferGeometryUtils.js'],
+  ['examples/js/libs/draco/gltf/draco_{decoder.js,decoder.wasm,wasm_wrapper.js}', 'draco/[name][ext]'],
+  ['examples/js/libs/draco/README.md', 'draco/README.md'],
+  ['examples/fonts/droid/{droid_sans_regular.typeface.json,NOTICE,README.txt}', 'fonts/[name][ext]'],
+  ['LICENSE', 'LICENSE'],
+].map(([from, to]) => ({context: threePath, from, to: `external/three/${to}`}))
 
 const ATTRIBUTES_TO_EXPAND = [
   'src', 'gltf-model', 'cover-image-url', 'footer-image-url', 'watermark-image-url',
@@ -86,6 +98,7 @@ const config = {
     }),
     new CopyWebpackPlugin({
       patterns: [
+        ...threeAssets,
         {
           from: path.join(rootPath, 'external'),
           to: path.join(distPath, 'external'),

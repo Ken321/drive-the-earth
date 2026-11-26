@@ -3,7 +3,6 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>DRIVE THE EARTH</title>
   <meta itemprop="name" content="DRIVE THE EARTH">
@@ -18,12 +17,12 @@ A boy robot pulls the earth by a wire to save it from a looming crisis. Pilot th
 A boy robot pulls the earth by a wire to save it from a looming crisis. Pilot the robot to save the earth!">
   <meta name="twitter:description" content="A space action AR game set in the sky!
 A boy robot pulls the earth by a wire to save it from a looming crisis. Pilot the robot to save the earth!">
-  <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.132.0/build/three.min.js"></script>
-  <script crossorigin="anonymous" src="./external/xrextras/xrextras.js"></script>
-  <script crossorigin="anonymous" src="./external/landing-page/landing-page.js"></script>
-  <script crossorigin="anonymous" src="./external/scripts/coaching-overlay.js"></script>
-  <script crossorigin="anonymous" src="./external/xr/xr.js" async="true" data-preload-chunks="face, slam">
-  </script>
+  <script defer src="./external/three/three.min.js"></script>
+  <script defer src="./external/xrextras/xrextras.js"></script>
+  <script defer src="./external/landing-page/landing-page.js"></script>
+  <script defer src="./external/scripts/coaching-overlay.js"></script>
+  <!-- The Three.js adapter uses the SLAM controller when attaching the camera. -->
+  <script defer src="./external/xr/xr.js" data-preload-chunks="slam"></script>
 
 <!-- Copyright (c) 2023 bench.co.,ltd -->
 
@@ -35,20 +34,15 @@ A boy robot pulls the earth by a wire to save it from a looming crisis. Pilot th
 
 <meta name="8thwall:package" content="@8thwall.coaching-overlay"/>
 
-<!-- Other external scripts and meta tags can also be added. -->
-<script src="//cdn.rawgit.com/mrdoob/three.js/r132/examples/js/loaders/GLTFLoader.js"></script>
-<script src="//cdn.rawgit.com/mrdoob/three.js/r132/examples/js/loaders/DRACOLoader.js"></script>
-
-<script src="//cdn.rawgit.com/mrdoob/three.js/r132/examples/js/utils/BufferGeometryUtils.js"></script>
-
-<script src="//cdn.rawgit.com/mrdoob/three.js/r132/examples/jsm/loaders/FontLoader.js"></script>
-<script src="//cdn.rawgit.com/mrdoob/three.js/r132/examples/jsm/geometries/TextGeometry.js"></script>
+<script defer src="./external/three/GLTFLoader.js"></script>
+<script defer src="./external/three/DRACOLoader.js"></script>
+<script defer src="./external/three/BufferGeometryUtils.js"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 </head>
 
 <body>
-<script src="bundle.js"></script>
+<script defer src="bundle.js"></script>
 <!-- Copyright (c) 2022 8th Wall, Inc. -->
 <!-- body.html is optional; elements will be added to your html body after app.js is loaded. -->
 </body>

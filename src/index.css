@@ -464,6 +464,7 @@ body {
 
 /* joystick */
 .joystick {
+  touch-action: none;
   position: fixed;
   bottom: 0.5rem;
   left: 50%;

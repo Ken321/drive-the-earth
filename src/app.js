@@ -13,7 +13,6 @@ SkyCoachingOverlay.configure({
 const onxrloaded = () => {
   XR8.addCameraPipelineModules([  // Add camera pipeline modules.
     // Existing pipeline modules.
-    XR8.CameraPixelArray.pipelineModule({luminance: false}),
     XR8.GlTextureRenderer.pipelineModule(),      // Draws the camera feed.
     XR8.Threejs.pipelineModule(),                // Creates a ThreeJS AR Scene as well as a Sky scene.
     window.LandingPage.pipelineModule(),         // Detects unsupported browsers and gives hints.
@@ -32,7 +31,7 @@ const onxrloaded = () => {
   ])
 
   XR8.LayersController.configure({nearClip: 0.1, farClip: 1000, layers: {sky: {invertLayerMask: false}}})
-  XR8.Threejs.configure({layerScenes: ['sky']})
+  XR8.Threejs.configure({layerScenes: ['sky'], renderCameraTexture: false})
 
   // Add a canvas to the document for our xr scene.
   document.body.insertAdjacentHTML('beforeend', `

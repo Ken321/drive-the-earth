@@ -1,8 +1,8 @@
 export const joyStickPipelineModule = () => {
-  let joystickCenterX
-  let joystickCenterY
-  const joystickLimitNumber = 35
-  let joystickInterval
+  const radius = 35
+  let activeTouch = null
+  let centerX = 0
+  let centerY = 0
 
   const joystick = document.createElement('div')
   joystick.id = 'joystick'
@@ -17,80 +17,70 @@ export const joyStickPipelineModule = () => {
   joystickBall.id = 'joystick-ball'
   joystickBall.className = 'joystick-ball'
   joystickFrame.appendChild(joystickBall)
-
   document.body.appendChild(joystick)
+
+  const measureCenter = () => {
+    const rect = joystickFrame.getBoundingClientRect()
+    centerX = rect.left + rect.width / 2
+    centerY = rect.top + rect.height / 2
+  }
+
+  const move = (touch) => {
+    const x = Math.max(-radius, Math.min(radius, touch.clientX - centerX))
+    const y = Math.max(-radius, Math.min(radius, touch.clientY - centerY))
+    joystickBall.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`
+    document.dispatchEvent(new CustomEvent('joystickmove', {detail: {x, y}}))
+  }
+
+  const activeChange = (event) => {
+    for (const touch of event.changedTouches) {
+      if (touch.identifier === activeTouch) return touch
+    }
+    return null
+  }
+
+  const dragStart = (event) => {
+    event.preventDefault()
+    if (activeTouch !== null) return
+    const touch = event.changedTouches[0]
+    activeTouch = touch.identifier
+    measureCenter()
+    move(touch)
+  }
 
   const dragMove = (event) => {
     event.preventDefault()
-    clearInterval(joystickInterval)
-
-    const {pageX} = event.touches[0]
-    const {pageY} = event.touches[0]
-
-    let touchX
-    if (Math.abs(pageX - joystickCenterX) < joystickLimitNumber) {
-      touchX = pageX - joystickCenterX
-    } else if (pageX - joystickCenterX > 0) {
-      touchX = joystickLimitNumber
-    } else {
-      touchX = -joystickLimitNumber
-    }
-
-    let touchY
-    if (Math.abs(pageY - joystickCenterY) < joystickLimitNumber) {
-      touchY = pageY - joystickCenterY
-    } else if (pageY - joystickCenterY > 0) {
-      touchY = joystickLimitNumber
-    } else {
-      touchY = -joystickLimitNumber
-    }
-
-    joystickBall.style.left = `calc(50% + ${touchX}px)`
-    joystickBall.style.top = `calc(50% + ${touchY}px)`
-
-    const vector2d = new THREE.Vector2(touchX, touchY)
-    const customEvent = new CustomEvent('joystickmove', {detail: vector2d})
-
-    joystickInterval = setInterval(() => {
-      document.dispatchEvent(customEvent)
-    }, 25)
+    const touch = activeChange(event)
+    if (touch) move(touch)
   }
 
-  const dragLeave = () => {
-    joystickBall.style.top = '50%'
-    joystickBall.style.left = '50%'
-    clearInterval(joystickInterval)
-
-    const leaveEvent = new Event('joystickend')
-    document.dispatchEvent(leaveEvent)
-  }
-
-  const setupJoystick = () => {
-    joystickCenterX =
-    joystickBall.getBoundingClientRect().left + joystickBall.clientWidth / 2
-    joystickCenterY =
-    joystickBall.getBoundingClientRect().top + joystickBall.clientHeight / 2
-    joystick.addEventListener('touchstart', (e) => {
-      e.preventDefault()
-    })
-    joystick.addEventListener('touchmove', (e) => {
-      e.preventDefault()
-    })
-    joystickBall.addEventListener('touchstart', dragMove)
-    joystickBall.addEventListener('touchmove', dragMove)
-    joystickBall.addEventListener('touchend', dragLeave)
-    window.addEventListener('resize', () => {
-      joystickCenterX =
-    joystickBall.getBoundingClientRect().left + joystickBall.clientWidth / 2
-      joystickCenterY =
-    joystickBall.getBoundingClientRect().top + joystickBall.clientHeight / 2
-    })
+  const dragEnd = (event) => {
+    if (!activeChange(event)) return
+    activeTouch = null
+    joystickBall.style.transform = ''
+    document.dispatchEvent(new Event('joystickend'))
   }
 
   return {
     name: 'joy-stick',
-    onStart: ({canvas}) => {
-      setupJoystick()
+    onStart: () => {
+      joystickBall.addEventListener('touchstart', dragStart, {passive: false})
+      joystickBall.addEventListener('touchmove', dragMove, {passive: false})
+      joystickBall.addEventListener('touchend', dragEnd)
+      joystickBall.addEventListener('touchcancel', dragEnd)
+      window.addEventListener('resize', measureCenter)
+    },
+    onDetach: () => {
+      joystickBall.removeEventListener('touchstart', dragStart)
+      joystickBall.removeEventListener('touchmove', dragMove)
+      joystickBall.removeEventListener('touchend', dragEnd)
+      joystickBall.removeEventListener('touchcancel', dragEnd)
+      window.removeEventListener('resize', measureCenter)
+      if (activeTouch !== null) {
+        activeTouch = null
+        joystickBall.style.transform = ''
+        document.dispatchEvent(new Event('joystickend'))
+      }
     },
   }
 }
